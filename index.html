@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aceto Defense System - Interactive Clock Artifact</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(45deg, #0a0a0a, #1a1a2e, #16213e);
+            overflow: hidden;
+            font-family: 'Courier New', monospace;
+            color: #00ff00;
+        }
+
+        .container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .central-clock {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            border: 4px solid #00ff00;
+            border-radius: 50%;
+            background: radial-gradient(circle, #001100, #003300);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            box-shadow: 0 0 50px #00ff00;
+        }
+
+        .clock-face {
+            position: relative;
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: #000;
+        }
+
+        .clock-hand {
+            position: absolute;
+            background: #00ff00;
+            transform-origin: bottom center;
+            left: 50%;
+            bottom: 50%;
+        }
+
+        .hour-hand {
+            width: 4px;
+            height: 50px;
+            margin-left: -2px;
+        }
+
+        .minute-hand {
+            width: 2px;
+            height: 70px;
+            margin-left: -1px;
+        }
+
+        .second-hand {
+            width: 1px;
+            height: 80px;
+            margin-left: -0.5px;
+            background: #ff0000;
+        }
+
+        .aceto-planet {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #4a90e2, #1e3a5f, #0f1419);
+            border: 2px solid #00aaff;
+            box-shadow: 0 0 20px #00aaff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .aceto-planet:hover {
+            transform: scale(1.2);
+            box-shadow: 0 0 30px #00aaff;
+        }
+
+        .sky-aceto {
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #4a90e2, #1e3a5f);
+            border: 1px solid #00aaff;
+            opacity: 0.7;
+        }
+
+        .cooking-plate {
+            position: absolute;
+            width: 600px;
+            height: 100px;
+            background: linear-gradient(45deg, #ff4500, #ff6347, #ff8c00);
+            border-radius: 50px;
+            border: 3px solid #ffff00;
+            box-shadow: 0 0 40px #ff4500;
+            transform-origin: center;
+        }
+
+        .enemy {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: #ff0000;
+            border-radius: 50%;
+            border: 2px solid #ff6666;
+            box-shadow: 0 0 15px #ff0000;
+        }
+
+        .transender {
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background: #800080;
+            border-radius: 50%;
+            border: 1px solid #ff00ff;
+            box-shadow: 0 0 10px #800080;
+        }
+
+        .control-panel {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 20px;
+            border: 2px solid #00ff00;
+            border-radius: 10px;
+            z-index: 100;
+        }
+
+        .status-display {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 20px;
+            border: 2px solid #00ff00;
+            border-radius: 10px;
+            z-index: 100;
+            min-width: 200px;
+        }
+
+        button {
+            background: #003300;
+            color: #00ff00;
+            border: 1px solid #00ff00;
+            padding: 5px 10px;
+            margin: 5px;
+            cursor: pointer;
+            border-radius: 3px;
+        }
+
+        button:hover {
+            background: #006600;
+        }
+
+        .disposal-effect {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            border: 3px solid #ff0000;
+            border-radius: 50%;
+            animation: disposal 2s ease-out forwards;
+        }
+
+        @keyframes disposal {
+            0% { transform: scale(1) rotate(0deg); opacity: 1; }
+            50% { transform: scale(2) rotate(180deg); opacity: 0.5; }
+            100% { transform: scale(0) rotate(360deg); opacity: 0; }
+        }
+
+        @keyframes orbit {
+            from { transform: rotate(0deg) translateX(300px) rotate(0deg); }
+            to { transform: rotate(360deg) translateX(300px) rotate(-360deg); }
+        }
+
+        .planet-info {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.9);
+            color: #00ff00;
+            padding: 10px;
+            border: 1px solid #00ff00;
+            border-radius: 5px;
+            font-size: 10px;
+            pointer-events: none;
+            z-index: 50;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Central Clock -->
+        <div class="central-clock">
+            <div class="clock-face">
+                <div class="clock-hand hour-hand" id="hourHand"></div>
+                <div class="clock-hand minute-hand" id="minuteHand"></div>
+                <div class="clock-hand second-hand" id="secondHand"></div>
+            </div>
+        </div>
+
+        <!-- Cooking Plate Planet -->
+        <div class="cooking-plate" id="cookingPlate"></div>
+
+        <!-- Control Panel -->
+        <div class="control-panel">
+            <h3>ACETO DEFENSE SYSTEM</h3>
+            <button onclick="toggleSystem()">Toggle System</button>
+            <button onclick="spawnEnemy()">Spawn Enemy</button>
+            <button onclick="spawnTransender()">Spawn Transender</button>
+            <button onclick="adjustRotation()">Adjust Rotation</button>
+            <div>
+                <label>Speed: </label>
+                <input type="range" id="speedControl" min="1" max="10" value="1" onchange="updateSpeed()">
+            </div>
+            <div>
+                <label>Angle: </label>
+                <input type="range" id="angleControl" min="0" max="360" value="33" onchange="updateAngle()">
+            </div>
+        </div>
+
+        <!-- Status Display -->
+        <div class="status-display">
+            <h3>SYSTEM STATUS</h3>
+            <div id="statusInfo">
+                <div>System: <span id="systemStatus">ACTIVE</span></div>
+                <div>Enemies: <span id="enemyCount">0</span></div>
+                <div>Transenders: <span id="transenderCount">0</span></div>
+                <div>Disposed: <span id="disposedCount">0</span></div>
+                <div>Rotation: <span id="rotationAngle">33°</span></div>
+                <div>Speed: <span id="currentSpeed">1x</span></div>
+            </div>
+        </div>
+
+        <!-- Planet Info Tooltip -->
+        <div class="planet-info" id="planetInfo" style="display: none;">
+            <strong>ACETO PLANET</strong><br>
+            Mass: 1.27 x 10²² kg<br>
+            Radius: 1,137 km<br>
+            Temp: -360°F to -400°F<br>
+            Atmosphere: 96% CO2, 3% N2<br>
+            Gravity: 0.4 m/sec²<br>
+            Distance: 5,913,520,000 km<br>
+            Moons: 5<br>
+            Composition: 98% nitrogen ice
+        </div>
+    </div>
+
+    <script>
+        class AcetoDefenseSystem {
+            constructor() {
+                this.isActive = true;
+                this.enemies = [];
+                this.transenders = [];
+                this.acetoRings = [];
+                this.skyAcetos = [];
+                this.disposedCount = 0;
+                this.rotationAngle = 33;
+                this.speed = 1;
+                this.cookingPlateAngle = 0;
+                
+                this.init();
+            }
+
+            init() {
+                this.createAcetoRings();
+                this.createSkyAcetos();
+                this.startClock();
+                this.startDetectionSystem();
+                this.startCookingPlateRotation();
+                this.updateStatus();
+            }
+
+            createAcetoRings() {
+                // Create 12 Aceto planets around the clock (representing 2-hour intervals)
+                for (let i = 0; i < 12; i++) {
+                    const angle = (i * 30) * Math.PI / 180; // 30 degrees apart
+                    const radius = 300;
+                    const x = Math.cos(angle) * radius;
+                    const y = Math.sin(angle) * radius;
+                    
+                    const aceto = document.createElement('div');
+                    aceto.className = 'aceto-planet';
+                    aceto.style.left = `calc(50% + ${x}px - 20px)`;
+                    aceto.style.top = `calc(50% + ${y}px - 20px)`;
+                    aceto.dataset.hour = i * 2;
+                    
+                    // Add hover effect for planet info
+                    aceto.addEventListener('mouseenter', (e) => this.showPlanetInfo(e));
+                    aceto.addEventListener('mouseleave', () => this.hidePlanetInfo());
+                    
+                    document.querySelector('.container').appendChild(aceto);
+                    this.acetoRings.push({element: aceto, angle: i * 30, radius: radius});
+                }
+            }
+
+            createSkyAcetos() {
+                // Create 3 sets of 84 Aceto planets hovering in the sky
+                for (let set = 0; set < 3; set++) {
+                    for (let i = 0; i < 84; i++) {
+                        const skyAceto = document.createElement('div');
+                        skyAceto.className = 'sky-aceto';
+                        
+                        // Random positioning in the sky
+                        const x = Math.random() * window.innerWidth;
+                        const y = Math.random() * window.innerHeight * 0.3; // Upper 30% of screen
+                        
+                        skyAceto.style.left = `${x}px`;
+                        skyAceto.style.top = `${y}px`;
+                        skyAceto.dataset.set = set;
+                        
+                        document.querySelector('.container').appendChild(skyAceto);
+                        this.skyAcetos.push(skyAceto);
+                    }
+                }
+            }
+
+            startClock() {
+                setInterval(() => {
+                    const now = new Date();
+                    const hours = now.getHours() % 12;
+                    const minutes = now.getMinutes();
+                    const seconds = now.getSeconds();
+
+                    const hourAngle = (hours * 30) + (minutes * 0.5);
+                    const minuteAngle = minutes * 6;
+                    const secondAngle = seconds * 6;
+
+                    document.getElementById('hourHand').style.transform = `rotate(${hourAngle}deg)`;
+                    document.getElementById('minuteHand').style.transform = `rotate(${minuteAngle}deg)`;
+                    document.getElementById('secondHand').style.transform = `rotate(${secondAngle}deg)`;
+
+                    // Rotate Aceto planets clockwise
+                    this.acetoRings.forEach((aceto, index) => {
+                        aceto.angle += this.speed;
+                        const radians = aceto.angle * Math.PI / 180;
+                        const x = Math.cos(radians) * aceto.radius;
+                        const y = Math.sin(radians) * aceto.radius;
+                        aceto.element.style.left = `calc(50% + ${x}px - 20px)`;
+                        aceto.element.style.top = `calc(50% + ${y}px - 20px)`;
+                    });
+                }, 1000 / this.speed);
+            }
+
+            startCookingPlateRotation() {
+                setInterval(() => {
+                    this.cookingPlateAngle += this.speed * 2;
+                    const cookingPlate = document.getElementById('cookingPlate');
+                    const radius = 400;
+                    const x = Math.cos(this.cookingPlateAngle * Math.PI / 180) * radius;
+                    const y = Math.sin(this.cookingPlateAngle * Math.PI / 180) * radius;
+                    
+                    cookingPlate.style.left = `calc(50% + ${x}px - 300px)`;
+                    cookingPlate.style.top = `calc(50% + ${y}px - 50px)`;
+                    cookingPlate.style.transform = `rotate(${this.cookingPlateAngle}deg)`;
+                }, 50);
+            }
+
+            startDetectionSystem() {
+                setInterval(() => {
+                    if (this.isActive) {
+                        this.detectThreats();
+                        this.processThreats();
+                    }
+                }, 100);
+            }
+
+            detectThreats() {
+                // Auto-detect and create random enemies and transenders
+                if (Math.random() < 0.02) { // 2% chance per cycle
+                    this.spawnEnemy();
+                }
+                if (Math.random() < 0.015) { // 1.5% chance per cycle
+                    this.spawnTransender();
+                }
+            }
+
+            spawnEnemy() {
+                const enemy = document.createElement('div');
+                enemy.className = 'enemy';
+                
+                // Random spawn position at screen edges
+                const side = Math.floor(Math.random() * 4);
+                let x, y;
+                switch(side) {
+                    case 0: x = Math.random() * window.innerWidth; y = 0; break;
+                    case 1: x = window.innerWidth; y = Math.random() * window.innerHeight; break;
+                    case 2: x = Math.random() * window.innerWidth; y = window.innerHeight; break;
+                    case 3: x = 0; y = Math.random() * window.innerHeight; break;
+                }
+                
+                enemy.style.left = `${x}px`;
+                enemy.style.top = `${y}px`;
+                
+                document.querySelector('.container').appendChild(enemy);
+                this.enemies.push(enemy);
+            }
+
+            spawnTransender() {
+                const transender = document.createElement('div');
+                transender.className = 'transender';
+                
+                const x = Math.random() * window.innerWidth;
+                const y = Math.random() * window.innerHeight;
+                
+                transender.style.left = `${x}px`;
+                transender.style.top = `${y}px`;
+                
+                document.querySelector('.container').appendChild(transender);
+                this.transenders.push(transender);
+            }
+
+            processThreats() {
+                // Process enemies
+                this.enemies.forEach((enemy, index) => {
+                    this.pullToCenter(enemy);
+                    if (this.isAtCenter(enemy)) {
+                        this.disposeToOrbit(enemy, 'enemy');
+                        this.enemies.splice(index, 1);
+                    }
+                });
+
+                // Process transenders
+                this.transenders.forEach((transender, index) => {
+                    this.pullToCenter(transender);
+                    if (this.isAtCenter(transender)) {
+                        this.disposeToOrbit(transender, 'transender');
+                        this.transenders.splice(index, 1);
+                    }
+                });
+            }
+
+            pullToCenter(element) {
+                const rect = element.getBoundingClientRect();
+                const centerX = window.innerWidth / 2;
+                const centerY = window.innerHeight / 2;
+                const currentX = rect.left + rect.width / 2;
+                const currentY = rect.top + rect.height / 2;
+                
+                const dx = centerX - currentX;
+                const dy = centerY - currentY;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                
+                if (distance > 5) {
+                    const speed = 2 * this.speed;
+                    const moveX = (dx / distance) * speed;
+                    const moveY = (dy / distance) * speed;
+                    
+                    element.style.left = `${rect.left + moveX}px`;
+                    element.style.top = `${rect.top + moveY}px`;
+                }
+            }
+
+            isAtCenter(element) {
+                const rect = element.getBoundingClientRect();
+                const centerX = window.innerWidth / 2;
+                const centerY = window.innerHeight / 2;
+                const currentX = rect.left + rect.width / 2;
+                const currentY = rect.top + rect.height / 2;
+                
+                const distance = Math.sqrt(
+                    Math.pow(centerX - currentX, 2) + 
+                    Math.pow(centerY - currentY, 2)
+                );
+                
+                return distance < 50;
+            }
+
+            disposeToOrbit(element, type) {
+                // Change angle to 333 degrees before disposal
+                const disposalAngle = 333;
+                
+                // Create disposal effect
+                const effect = document.createElement('div');
+                effect.className = 'disposal-effect';
+                effect.style.left = element.style.left;
+                effect.style.top = element.style.top;
+                
+                document.querySelector('.container').appendChild(effect);
+                
+                // Animate to planetbin (3333km from earth, 28 degrees northeast)
+                const planetbinX = Math.cos(28 * Math.PI / 180) * 200;
+                const planetbinY = Math.sin(28 * Math.PI / 180) * 200;
+                
+                element.style.transition = 'all 2s ease-out';
+                element.style.transform = `translate(${planetbinX}px, ${planetbinY}px) scale(0) rotate(${disposalAngle}deg)`;
+                element.style.opacity = '0';
+                
+                // Execute disposal code
+                this.executeDisposalCode(type);
+                
+                setTimeout(() => {
+                    if (element.parentNode) {
+                        element.parentNode.removeChild(element);
+                    }
+                    if (effect.parentNode) {
+                        effect.parentNode.removeChild(effect);
+                    }
+                }, 2000);
+                
+                this.disposedCount++;
+                this.updateStatus();
+            }
+
+            executeDisposalCode(type) {
+                // Simulate the disposal code execution
+                console.log(`create.sendtransenderstotheorbit.start(wheretheorbitis=create.minus28×()8cubics10cubics64roots100roots.start`);
+                console.log(`create.minus28×()16cubics20cubics128roots100roots.start`);
+                console.log(`create.starttheorbit()sendeverythingtotheorbit.start.continuously.start`);
+                console.log(`create.theorbit7628435.start(notfordavidgomadza)(notforeveryonewiththeagt)`);
+                
+                // Form triangle with sky Acetos for enemies
+                if (type === 'enemy') {
+                    this.formTriangleDisposal();
+                }
+            }
+
+            formTriangleDisposal() {
+                // Select 3 sky Acetos to form triangle
+                const selectedAcetos = this.skyAcetos.slice(0, 3);
+                selectedAcetos.forEach((aceto, index) => {
+                    const angle = (index * 120) * Math.PI / 180;
+                    const radius = 100;
+                    const x = Math.cos(angle) * radius + window.innerWidth / 2;
+                    const y = Math.sin(angle) * radius + window.innerHeight / 2;
+                    
+                    aceto.style.transition = 'all 1s ease-out';
+                    aceto.style.left = `${x}px`;
+                    aceto.style.top = `${y}px`;
+                    aceto.style.transform = 'scale(1.5)';
+                    
+                    // Return to hovering position after 3 seconds
+                    setTimeout(() => {
+                        aceto.style.left = `${Math.random() * window.innerWidth}px`;
+                        aceto.style.top = `${Math.random() * window.innerHeight * 0.3}px`;
+                        aceto.style.transform = 'scale(1)';
+                    }, 3000);
+                });
+            }
+
+            showPlanetInfo(event) {
+                const info = document.getElementById('planetInfo');
+                info.style.display = 'block';
+                info.style.left = `${event.pageX + 10}px`;
+                info.style.top = `${event.pageY + 10}px`;
+            }
+
+            hidePlanetInfo() {
+                document.getElementById('planetInfo').style.display = 'none';
+            }
+
+            updateStatus() {
+                document.getElementById('systemStatus').textContent = this.isActive ? 'ACTIVE' : 'INACTIVE';
+                document.getElementById('enemyCount').textContent = this.enemies.length;
+                document.getElementById('transenderCount').textContent = this.transenders.length;
+                document.getElementById('disposedCount').textContent = this.disposedCount;
+                document.getElementById('rotationAngle').textContent = `${this.rotationAngle}°`;
+                document.getElementById('currentSpeed').textContent = `${this.speed}x`;
+            }
+
+            toggleSystem() {
+                this.isActive = !this.isActive;
+                this.updateStatus();
+            }
+
+            adjustRotation() {
+                this.rotationAngle = (this.rotationAngle + 30) % 360;
+                this.updateStatus();
+            }
+
+            updateSpeed() {
+                this.speed = parseInt(document.getElementById('speedControl').value);
+                this.updateStatus();
+            }
+
+            updateAngle() {
+                this.rotationAngle = parseInt(document.getElementById('angleControl').value);
+                this.updateStatus();
+            }
+        }
+
+        // Global functions for button controls
+        let defenseSystem;
+
+        function toggleSystem() {
+            defenseSystem.toggleSystem();
+        }
+
+        function spawnEnemy() {
+            defenseSystem.spawnEnemy();
+        }
+
+        function spawnTransender() {
+            defenseSystem.spawnTransender();
+        }
+
+        function adjustRotation() {
+            defenseSystem.adjustRotation();
+        }
+
+        function updateSpeed() {
+            defenseSystem.updateSpeed();
+        }
+
+        function updateAngle() {
+            defenseSystem.updateAngle();
+        }
+
+        // Initialize the system when page loads
+        window.addEventListener('load', () => {
+            defenseSystem = new AcetoDefenseSystem();
+        });
+    </script>
+</body>
+</html>
